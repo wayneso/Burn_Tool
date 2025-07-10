@@ -1,0 +1,86 @@
+# Build output files
+*.o
+*.su
+*.d
+*.lst
+*.map
+*.elf
+*.hex
+*.bin
+*.axf
+
+# Debug files
+*.elf.debug
+*.debug
+
+# IDE specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Keil MDK-ARM files
+*.uvoptx
+*.uvguix.*
+*.uvprojx
+*.dep
+*.crf
+*.htm
+*.build_log.htm
+*.sct
+*.lnp
+
+# IAR Embedded Workbench files
+*.ewp
+*.eww
+*.ewd
+*.dep
+*.bat
+*.log
+
+# STM32CubeIDE files
+.project
+.cproject
+.settings/
+
+# STM32CubeMX generated files
+/MDK-ARM/
+/EWARM/
+/TrueSTUDIO/
+/SW4STM32/
+/STM32CubeIDE/
+
+# Object and output directories
+Debug/
+Release/
+build/
+obj/
+bin/
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# GCC Exports
+*.gcc
+
+# Doxygen generated documentation
+docs/html/
+docs/latex/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Local development environment files
+.env
+*.local
+
+# Version control files (except .gitignore)
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.sln
