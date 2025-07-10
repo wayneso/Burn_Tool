@@ -1,3 +1,13 @@
+/*
+ * @Author: WayneLouise 2546850503@qq.com
+ * @Date: 2025-07-10 18:20:54
+ * @LastEditors: WayneLouise 2546850503@qq.com
+ * @LastEditTime: 2025-07-10 18:59:43
+ * @FilePath: \RTD_BURN_TOOL\HardWare\LCD\lcd_init.h
+ * @Description: 
+ * 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 #ifndef __LCD_INIT_H
 #define __LCD_INIT_H
 
