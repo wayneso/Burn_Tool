@@ -1,86 +1,41 @@
-# Build output files
+# Build output files (保留构建产物，但忽略中间文件)
 *.o
 *.su
 *.d
 *.lst
 *.map
-*.elf
-*.hex
-*.bin
-*.axf
-
-# Debug files
 *.elf.debug
 *.debug
 
-# IDE specific files
+# 二进制/可执行文件（根据需求选择是否忽略）
+# *.elf
+# *.hex
+# *.bin
+# *.axf
+
+# IDE 临时文件（仍然建议忽略）
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
 
-# Keil MDK-ARM files
-*.uvoptx
-*.uvguix.*
-*.uvprojx
-*.dep
-*.crf
-*.htm
-*.build_log.htm
-*.sct
-*.lnp
-
-# IAR Embedded Workbench files
+# 忽略其他 IDE 的工程文件（但保留 Keil）
 *.ewp
 *.eww
 *.ewd
-*.dep
-*.bat
-*.log
-
-# STM32CubeIDE files
 .project
 .cproject
 .settings/
 
-# STM32CubeMX generated files
-/MDK-ARM/
+# 忽略其他工具链的生成目录（但保留 MDK-ARM）
 /EWARM/
 /TrueSTUDIO/
 /SW4STM32/
 /STM32CubeIDE/
 
-# Object and output directories
-Debug/
-Release/
-build/
-obj/
-bin/
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# GCC Exports
-*.gcc
-
-# Doxygen generated documentation
-docs/html/
-docs/latex/
-
-# System files
+# 忽略本地开发文件
 .DS_Store
 Thumbs.db
-
-# Local development environment files
 .env
 *.local
-
-# Version control files (except .gitignore)
-*.vcxproj
-*.vcxproj.filters
-*.vcxproj.user
-*.sln
