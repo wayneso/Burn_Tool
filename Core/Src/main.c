@@ -31,6 +31,7 @@
 #include "w25q128.h"
 #include "lcd.h"
 #include "lcd_init.h"
+#include "pic.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -171,12 +172,14 @@ int main(void)
 			    uint16_t colors[] = {RED, GREEN, BLUE, YELLOW, CYAN, MAGENTA, WHITE, BLACK};
     uint8_t i = 0;
 
-    while (1)
-    {
-        LCD_Fill(0, 0, LCD_W, LCD_H, colors[i]); // ??????
-        i = (i + 1) % (sizeof(colors) / sizeof(colors[0])); // ??????
-        rt_thread_mdelay(500); // ?????? 500ms
-    }
+    //while (1)
+    //{
+     //   LCD_Fill(0, 0, LCD_W, LCD_H, colors[i]); // ??????
+      //  i = (i + 1) % (sizeof(colors) / sizeof(colors[0])); // ??????
+     //   rt_thread_mdelay(500); // ?????? 500ms
+    //}
+		
+		LCD_ShowPicture(0,0,160,128,gImage_HINEEN);
         rt_thread_mdelay(1000);
         /* USER CODE BEGIN 3 */
     }
