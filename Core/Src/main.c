@@ -29,7 +29,8 @@
 // #include "lcd_init.h"
 // #include "lcd.h"
 #include "w25q128.h"
-
+#include "lcd.h"
+#include "lcd_init.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -167,6 +168,15 @@ int main(void)
     {
         /* USER CODE END WHILE */
         // W25Q128_ChipErase_Verify_Test();
+			    uint16_t colors[] = {RED, GREEN, BLUE, YELLOW, CYAN, MAGENTA, WHITE, BLACK};
+    uint8_t i = 0;
+
+    while (1)
+    {
+        LCD_Fill(0, 0, LCD_W, LCD_H, colors[i]); // ??????
+        i = (i + 1) % (sizeof(colors) / sizeof(colors[0])); // ??????
+        rt_thread_mdelay(500); // ?????? 500ms
+    }
         rt_thread_mdelay(1000);
         /* USER CODE BEGIN 3 */
     }
@@ -257,4 +267,6 @@ void Device_Init(void)
     MX_GPIO_Init();
     MX_SPI1_Init();
     Flash_Init();
+		LCD_Init();
+		
 }
