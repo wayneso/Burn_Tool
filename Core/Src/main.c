@@ -26,12 +26,11 @@
 /* USER CODE BEGIN Includes */
 #include "common.h"
 #include "rtthread.h"
-// #include "lcd_init.h"
-// #include "lcd.h"
-#include "w25q128.h"
+#include "task.h"
+
 #include "lcd.h"
 #include "lcd_init.h"
-#include "pic.h"
+#include "w25q128.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -58,7 +57,7 @@
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-void Device_Init(void);
+void System_Init(void);
 
 /* USER CODE END PFP */
 
@@ -147,7 +146,7 @@ int main(void)
     /* Reset of all peripherals, Initializes the Flash interface and the Systick. */
 
     /* USER CODE BEGIN Init */
-    Device_Init();
+    System_Init();
     /* USER CODE END Init */
 
     /* Configure the system clock */
@@ -159,28 +158,16 @@ int main(void)
     /* Initialize all configured peripherals */
 
     /* USER CODE BEGIN 2 */
-    // LCD_Init(); // Initialize the LCD
-    //  LCD_Clear(WHITE); // Clear the LCD with white color
     /* USER CODE END 2 */
 
     /* Infinite loop */
     /* USER CODE BEGIN WHILE */
     while (1)
     {
-        /* USER CODE END WHILE */
         // W25Q128_ChipErase_Verify_Test();
-			    uint16_t colors[] = {RED, GREEN, BLUE, YELLOW, CYAN, MAGENTA, WHITE, BLACK};
-    uint8_t i = 0;
 
-    //while (1)
-    //{
-     //   LCD_Fill(0, 0, LCD_W, LCD_H, colors[i]); // ??????
-      //  i = (i + 1) % (sizeof(colors) / sizeof(colors[0])); // ??????
-     //   rt_thread_mdelay(500); // ?????? 500ms
-    //}
-		
-		LCD_ShowPicture(0,0,160,128,gImage_HINEEN);
         rt_thread_mdelay(1000);
+        /* USER CODE END WHILE */
         /* USER CODE BEGIN 3 */
     }
     /* USER CODE END 3 */
@@ -265,11 +252,11 @@ void assert_failed(uint8_t *file, uint32_t line)
 }
 #endif /* USE_FULL_ASSERT */
 
-void Device_Init(void)
+void System_Init(void)
 {
     MX_GPIO_Init();
     MX_SPI1_Init();
     Flash_Init();
-		LCD_Init();
-		
+    LCD_Init();
+    Task_Init();
 }

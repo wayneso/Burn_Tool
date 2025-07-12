@@ -83,6 +83,15 @@ static int uart_init(void)
 }
 INIT_BOARD_EXPORT(uart_init);
 
+static int reboot(void)
+{
+    rt_thread_mdelay(100); 
+    rt_hw_cpu_reset();
+		return 0;
+}
+MSH_CMD_EXPORT(reboot, Reboot the system);
+
+
 void rt_hw_console_output(const char *str)
 {
 //#error "TODO 3: Output the string 'str' through the uart."

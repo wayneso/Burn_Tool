@@ -1,24 +1,25 @@
 #include "lcd_init.h"
 #include "common.h"
 #include "gpio.h"
+#include "lcd.h"
 #include "rtthread.h"
 #include "stm32f4xx_hal.h"
-
+#include "pic.h"
 void LCD_GPIO_Init(void)
 {
     __HAL_RCC_GPIOB_CLK_ENABLE();
     GPIO_InitTypeDef GPIO_InitStructure = {0};
     GPIO_InitStructure.Pin =
         LCD_SCLK_GPIO_PIN | LCD_MOSI_GPIO_PIN | LCD_RES_GPIO_PIN | LCD_DC_GPIO_PIN | LCD_CS_GPIO_PIN;
-    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP;        // 推挽输出
-    GPIO_InitStructure.Pull = GPIO_NOPULL;                // 无上下拉`
+    GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP; // 推挽输出
+    GPIO_InitStructure.Pull = GPIO_NOPULL;         // 无上下拉`
     GPIO_InitStructure.Speed = GPIO_SPEED_FREQ_HIGH;
     HAL_GPIO_Init(LCD_GPIO_PORT, &GPIO_InitStructure);
-	LCD_CS_Set();   // 片选高电平
-	LCD_DC_Set();   // 数据/命令高电平
-	LCD_RES_Set();  // 复位高电平
-	LCD_SCLK_Set(); // 时钟线高电平
-	LCD_MOSI_Set(); // MOSI线高电平
+    LCD_CS_Set();   // 片选高电平
+    LCD_DC_Set();   // 数据/命令高电平
+    LCD_RES_Set();  // 复位高电平
+    LCD_SCLK_Set(); // 时钟线高电平
+    LCD_MOSI_Set(); // MOSI线高电平
 }
 
 /******************************************************************************
@@ -230,4 +231,6 @@ void LCD_Init(void)
     LCD_WR_REG(0x3A); // 65k mode
     LCD_WR_DATA8(0x05);
     LCD_WR_REG(0x29); // Display on
+    LCD_Fill(0, 0, LCD_W, LCD_H, WHITE);
+    LCD_ShowPicture(0, 0, 160, 128, gImage_HINEEN);
 }

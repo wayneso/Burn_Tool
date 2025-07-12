@@ -1,4 +1,4 @@
---cpu=Cortex-M4.fp
+--cpu=Cortex-M4.fp.sp
 "hk_burn_tool\startup_stm32f401xc.o"
 "hk_burn_tool\main.o"
 "hk_burn_tool\gpio.o"
@@ -6,6 +6,7 @@
 "hk_burn_tool\usart.o"
 "hk_burn_tool\stm32f4xx_it.o"
 "hk_burn_tool\stm32f4xx_hal_msp.o"
+"hk_burn_tool\task.o"
 "hk_burn_tool\stm32f4xx_hal_spi.o"
 "hk_burn_tool\stm32f4xx_hal_rcc.o"
 "hk_burn_tool\stm32f4xx_hal_rcc_ex.o"
