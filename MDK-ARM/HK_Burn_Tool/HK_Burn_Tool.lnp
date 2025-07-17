@@ -7,6 +7,7 @@
 "hk_burn_tool\stm32f4xx_it.o"
 "hk_burn_tool\stm32f4xx_hal_msp.o"
 "hk_burn_tool\task.o"
+"hk_burn_tool\test.o"
 "hk_burn_tool\stm32f4xx_hal_spi.o"
 "hk_burn_tool\stm32f4xx_hal_rcc.o"
 "hk_burn_tool\stm32f4xx_hal_rcc_ex.o"

@@ -1,4 +1,4 @@
-/*
+ /*
  * Copyright (c) 2006-2019, RT-Thread Development Team
  *
  * SPDX-License-Identifier: Apache-2.0
@@ -39,7 +39,7 @@ void rt_os_tick_callback(void)
     rt_tick_increase();
 
     rt_interrupt_leave();
-}
+}  
 void SysTick_Handler()
 {
     rt_os_tick_callback();

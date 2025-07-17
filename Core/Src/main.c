@@ -64,70 +64,6 @@ void System_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
-void W25Q128_ChipErase_Verify_Test(void)
-{
-    uint8_t write_buf[16] = {0xDE, 0xAD, 0xBE, 0xEF, 0x11, 0x22, 0x33, 0x44,
-                             0x55, 0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC};
-    uint8_t read_buf[16] = {0};
-
-    rt_kprintf("\n=== Flash Chip Erase Test ===\n");
-
-    // Step 1: Program test data to address 0x000000
-    if (W25Q128_PageProgram(0x00000000, write_buf, sizeof(write_buf)) != RT_EOK)
-    {
-        rt_kprintf("Page program failed.\n");
-        return;
-    }
-
-    // Step 2: Read back to confirm program
-    if (W25Q128_ReadData(0x00000000, read_buf, sizeof(read_buf)) != RT_EOK)
-    {
-        rt_kprintf("Read after program failed.\n");
-        return;
-    }
-
-    rt_kprintf("Data before chip erase:\n");
-    for (int i = 0; i < 16; i++)
-        rt_kprintf("%02X ", read_buf[i]);
-    rt_kprintf("\n");
-
-    // Step 3: Erase entire chip
-    rt_kprintf("Performing chip erase...\n");
-    if (W25Q128_ChipErase() != RT_EOK)
-    {
-        rt_kprintf("Chip erase failed or timed out.\n");
-        return;
-    }
-
-    // Step 4: Read back to confirm erase
-    if (W25Q128_ReadData(0x00000000, read_buf, sizeof(read_buf)) != RT_EOK)
-    {
-        rt_kprintf("Read after erase failed.\n");
-        return;
-    }
-
-    rt_kprintf("Data after chip erase:\n");
-    for (int i = 0; i < 16; i++)
-        rt_kprintf("%02X ", read_buf[i]);
-    rt_kprintf("\n");
-
-    // Step 5: Check if all bytes are 0xFF
-    rt_bool_t erased_ok = RT_TRUE;
-    for (int i = 0; i < 16; i++)
-    {
-        if (read_buf[i] != 0xFF)
-        {
-            erased_ok = RT_FALSE;
-            break;
-        }
-    }
-
-    if (erased_ok)
-        rt_kprintf("Chip erase verification passed: all bytes are 0xFF.\n");
-    else
-        rt_kprintf("Chip erase verification FAILED: data not fully erased.\n");
-}
-
 /* USER CODE END 0 */
 
 /**
@@ -164,8 +100,11 @@ int main(void)
     /* USER CODE BEGIN WHILE */
     while (1)
     {
-        // W25Q128_ChipErase_Verify_Test();
 
+
+
+
+				//Flash_Init();
         rt_thread_mdelay(1000);
         /* USER CODE END WHILE */
         /* USER CODE BEGIN 3 */

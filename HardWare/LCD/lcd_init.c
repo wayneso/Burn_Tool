@@ -2,9 +2,9 @@
 #include "common.h"
 #include "gpio.h"
 #include "lcd.h"
+#include "pic.h"
 #include "rtthread.h"
 #include "stm32f4xx_hal.h"
-#include "pic.h"
 void LCD_GPIO_Init(void)
 {
     __HAL_RCC_GPIOB_CLK_ENABLE();
@@ -233,4 +233,9 @@ void LCD_Init(void)
     LCD_WR_REG(0x29); // Display on
     LCD_Fill(0, 0, LCD_W, LCD_H, WHITE);
     LCD_ShowPicture(0, 0, 160, 128, gImage_HINEEN);
+    rt_thread_mdelay(1000);
+    LCD_Fill(0, 0, LCD_W, LCD_H, WHITE);
+    LCD_ShowString(35, 1, "RTD", BLACK, WHITE, 16, 0);
+    LCD_ShowChinese(60, 1, "ÉÕÂ¼¹¤¾ß", BLACK, WHITE, 16, 0);
+
 }

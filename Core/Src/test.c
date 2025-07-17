@@ -1,0 +1,66 @@
+#include "test.h"
+#include "W25Q128.h"
+#include "common.h"
+#include <rtthread.h>
+#include <string.h> // for memcmp
+
+#define TEST_SECTOR_ADDR 0x000000 // 测试地址起点
+#define TEST_DATA_SIZE 256        // 每次写入/读取数据字节数（建议为页大小）
+static uint8_t write_data[TEST_DATA_SIZE];
+static uint8_t read_data[TEST_DATA_SIZE];
+
+void w25q128_perf_test(void)
+{
+    // 初始化写入数据（填充固定内容）
+    for (int i = 0; i < TEST_DATA_SIZE; i++)
+    {
+        write_data[i] = i;
+    }
+
+    // 1. 擦除测试区域（10 个扇区，每扇区 4KB）
+    rt_kprintf("Erasing sectors...\n");
+    for (int i = 0; i < 10; i++)
+    {
+        uint32_t addr = TEST_SECTOR_ADDR + i * 4096;
+        if (W25Q128_SectorErase(addr) != RT_EOK)
+        {
+            rt_kprintf("Sector erase failed at 0x%06X\n", addr);
+            return;
+        }
+        rt_thread_mdelay(50); // 擦除完成等待
+    }
+
+    // 2. 写入性能测试（写入10页）
+    rt_kprintf("Testing write performance...\n");
+    uint32_t start = rt_tick_get();
+    for (int i = 0; i < 10; i++)
+    {
+        uint32_t addr = TEST_SECTOR_ADDR + i * TEST_DATA_SIZE;
+        if (W25Q128_PageProgram(addr, write_data, TEST_DATA_SIZE) != RT_EOK)
+        {
+            rt_kprintf("Write failed at 0x%06X\n", addr);
+            return;
+        }
+    }
+    uint32_t elapsed = rt_tick_get() - start;
+    float write_speed = (10.0f * TEST_DATA_SIZE) / (elapsed * RT_TICK_PER_SECOND / 1024.0f);
+    int write_speed_int = (int)(write_speed * 100); // 保留两位小数
+    rt_kprintf("Write speed: %d.%02d KB/s\n", write_speed_int / 100, write_speed_int % 100);
+
+    // 3. 读取性能测试（读10页，重复10次，总共100次）
+    rt_kprintf("Testing read performance...\n");
+    start = rt_tick_get();
+    for (int i = 0; i < 100; i++)
+    {
+        uint32_t addr = TEST_SECTOR_ADDR + (i % 10) * TEST_DATA_SIZE;
+        if (W25Q128_ReadData(addr, read_data, TEST_DATA_SIZE) != RT_EOK)
+        {
+            rt_kprintf("Read failed at 0x%06X\n", addr);
+            return;
+        }
+    }
+    elapsed = rt_tick_get() - start;
+    float read_speed = (100.0f * TEST_DATA_SIZE) / (elapsed * RT_TICK_PER_SECOND / 1024.0f);
+    int read_speed_int = (int)(read_speed * 100); // 保留两位小数
+    rt_kprintf("Read speed: %d.%02d KB/s\n", read_speed_int / 100, read_speed_int % 100);
+}
