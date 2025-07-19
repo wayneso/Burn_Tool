@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:08
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-13 01:29:54
+ * @LastEditTime: 2025-07-18 01:34:28
  * @FilePath: \RTD_BURN_TOOL\Core\Inc\task.h
  * @Description: 
  * 
@@ -31,7 +31,10 @@ extern "C" {
 #define TASK_STACK_SIZE_HUGE      2048
 
 
+
 void Task_Init(void);
+
+
 
 
 #ifdef __cplusplus

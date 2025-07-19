@@ -7,6 +7,7 @@
 #include <rtthread.h>
 
 void w25q128_perf_test(void);
+void w25q128_chip_erase(void);
 
 
 

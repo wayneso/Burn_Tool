@@ -1,3 +1,13 @@
+/*
+ * @Author: WayneLouise 2546850503@qq.com
+ * @Date: 2025-07-17 21:07:26
+ * @LastEditors: WayneLouise 2546850503@qq.com
+ * @LastEditTime: 2025-07-20 04:16:54
+ * @FilePath: \RTD_BURN_TOOL\Core\Src\test.c
+ * @Description:
+ *
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved.
+ */
 #include "test.h"
 #include "W25Q128.h"
 #include "common.h"
@@ -63,4 +73,19 @@ void w25q128_perf_test(void)
     float read_speed = (100.0f * TEST_DATA_SIZE) / (elapsed * RT_TICK_PER_SECOND / 1024.0f);
     int read_speed_int = (int)(read_speed * 100); // 保留两位小数
     rt_kprintf("Read speed: %d.%02d KB/s\n", read_speed_int / 100, read_speed_int % 100);
+}
+
+void w25q128_chip_erase(void)
+{
+    uint32_t start_tick = rt_tick_get();
+    if (W25Q128_ChipErase() != RT_EOK)
+    {
+        rt_kprintf("Chip erase failed!\n");
+        return;
+    }
+    uint32_t use_tick = rt_tick_get() - start_tick;
+    float use_sec = use_tick * 1.0f / RT_TICK_PER_SECOND;
+    int sec = (int)use_sec;
+    int ms = (int)((use_sec - sec) * 1000);
+    rt_kprintf("Chip erase finished, use time: %d.%03d s\n", sec, ms);
 }

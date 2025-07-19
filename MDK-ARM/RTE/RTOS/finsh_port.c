@@ -12,7 +12,7 @@
 #include "usart.h"
 
 #ifndef RT_USING_FINSH
-#error Please uncomment the line <#include "finsh_config.h"> in the rtconfig.h 
+//#error Please uncomment the line <#include "finsh_config.h"> in the rtconfig.h 
 #endif
 
 #ifdef RT_USING_FINSH
@@ -35,6 +35,7 @@ RT_WEAK char rt_hw_console_getchar(void)
         }
         rt_thread_mdelay(10);
     }
+
     return ch;
 }
 

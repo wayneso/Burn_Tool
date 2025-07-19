@@ -8,6 +8,7 @@
 "hk_burn_tool\stm32f4xx_hal_msp.o"
 "hk_burn_tool\task.o"
 "hk_burn_tool\test.o"
+"hk_burn_tool\common.o"
 "hk_burn_tool\stm32f4xx_hal_spi.o"
 "hk_burn_tool\stm32f4xx_hal_rcc.o"
 "hk_burn_tool\stm32f4xx_hal_rcc_ex.o"
@@ -46,7 +47,7 @@
 "hk_burn_tool\timer.o"
 "hk_burn_tool\board.o"
 "hk_burn_tool\finsh_port.o"
---strict --scatter "HK_Burn_Tool\HK_Burn_Tool.sct"
+--library_type=microlib --strict --scatter "HK_Burn_Tool\HK_Burn_Tool.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
 --list "HK_Burn_Tool.map" -o HK_Burn_Tool\HK_Burn_Tool.axf
