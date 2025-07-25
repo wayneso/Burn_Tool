@@ -1,369 +1,170 @@
 #include "w25q128.h"
 #include "rtthread.h"
+#include "spi.h"
 
-/* Private functions */
-static rt_err_t W25Q128_WaitForWriteComplete(void);
-static rt_err_t W25Q128_WriteEnable(void);
-static rt_err_t W25Q128_WriteDisable(void);
+#define DUMMY_BYTE 0xFF
+#define TIMEOUT 1000
 
-/* CS控制 */
-static void W25Q128_CS_LOW(void)
+extern SPI_HandleTypeDef W25Q128_SPI_HANDLE;
+
+/* 接收完成标志位 */
+volatile uint8_t spi_rx_done = 0;
+volatile uint8_t spi_tx_done = 0;
+
+void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-    HAL_GPIO_WritePin(W25Q128_CS_GPIO_PORT, W25Q128_CS_PIN, GPIO_PIN_RESET);
+    if (hspi == &W25Q128_SPI_HANDLE)
+        spi_tx_done = 1;
 }
 
-static void W25Q128_CS_HIGH(void)
+void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-    HAL_GPIO_WritePin(W25Q128_CS_GPIO_PORT, W25Q128_CS_PIN, GPIO_PIN_SET);
+    if (hspi == &W25Q128_SPI_HANDLE)
+        spi_rx_done = 1;
 }
-
-/* 写使能/禁止 */
-static rt_err_t W25Q128_WriteEnable(void)
+void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 {
-    uint8_t cmd = CMD_WRITE_ENABLE;
-    W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, &cmd, 1, HAL_MAX_DELAY) != HAL_OK)
+    if (hspi == &W25Q128_SPI_HANDLE)
     {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
+        spi_tx_done = 1;
+        spi_rx_done = 1;
     }
+}
+void W25Q128_Init(void)
+{
+    W25Q128_WriteEnable();
     W25Q128_CS_HIGH();
-    return RT_EOK;
+    rt_kprintf("Flash init\r\n");
+    uint32_t Flash_ID = W25Q128_ReadID();
+    rt_kprintf("Flash ID: 0x%06X\r\n", Flash_ID);
 }
 
-static rt_err_t W25Q128_WriteDisable(void)
+uint32_t W25Q128_ReadID(void)
 {
-    uint8_t cmd = CMD_WRITE_DISABLE;
-    W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, &cmd, 1, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
-    W25Q128_CS_HIGH();
-    return RT_EOK;
-}
-
-/* 等待写入完成 */
-static rt_err_t W25Q128_WaitForWriteComplete(void)
-{
-    uint8_t cmd = CMD_READ_STATUS_REG1;
-    uint8_t status = 0;
-
-    do
-    {
-        W25Q128_CS_LOW();
-        if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, &cmd, 1, HAL_MAX_DELAY) != HAL_OK)
-        {
-            W25Q128_CS_HIGH();
-            return RT_ERROR;
-        }
-
-        if (HAL_SPI_Receive(&W25Q128_SPI_HANDLE, &status, 1, HAL_MAX_DELAY) != HAL_OK)
-        {
-            W25Q128_CS_HIGH();
-            return RT_ERROR;
-        }
-        W25Q128_CS_HIGH();
-        rt_thread_mdelay(1);
-        
-    } while (status & STATUS_REG1_BUSY);
-
-    return RT_EOK;
-}
-
-/* 初始化 */
-rt_err_t W25Q128_Init(void)
-{
-    W25Q128_CS_HIGH();
-
-    // 进入4字节地址模式
-    uint8_t cmd = CMD_ENTER_4BYTE_ADDR_MODE;
-    W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, &cmd, 1, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
-    W25Q128_CS_HIGH();
-
-    // 清除写保护位
-    if (W25Q128_WriteStatusReg(1, 0x00) != RT_EOK)
-    {
-        rt_kprintf("写状态寄存器失败\n");
-        return RT_ERROR;
-    }
-    return RT_EOK;
-}
-
-/* ID读取 */
-rt_err_t W25Q128_ReadID(uint32_t *id_out)
-{
-    if (!id_out)
-        return RT_EINVAL;
-
-    uint8_t cmd = CMD_READ_ID;
-    uint8_t id[3] = {0};
+    uint8_t tx_buf[4] = {0x9F, 0xFF, 0xFF, 0xFF}; // 命令+3字节空数据，发送时填充0xFF
+    uint8_t rx_buf[4] = {0};
 
     W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, &cmd, 1, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
+    HAL_SPI_TransmitReceive_DMA(&W25Q128_SPI_HANDLE, tx_buf, rx_buf, 4);
 
-    if (HAL_SPI_Receive(&W25Q128_SPI_HANDLE, id, 3, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
+    while (!spi_tx_done || !spi_rx_done) {
+        // 等待传输完成
     }
 
     W25Q128_CS_HIGH();
-    *id_out = (id[0] << 16) | (id[1] << 8) | id[2];
-    return RT_EOK;
+
+    // rx_buf[0] 是返回的第一个字节，通常是命令无效，可以忽略
+    return (rx_buf[1] << 16) | (rx_buf[2] << 8) | rx_buf[3];
 }
 
-/* 带重试的ID检查 */
-rt_err_t Get_And_Check_Flash_ID(uint32_t *id_out, uint8_t max_retry)
-{
-    if (!id_out)
-        return RT_EINVAL;
-
-    uint32_t id = 0xFFFFFF;
-    for (uint8_t i = 0; i < max_retry; i++)
-    {
-        if (W25Q128_ReadID(&id) != RT_EOK)
-        {
-            rt_thread_mdelay(5);
-            continue;
-        }
-
-        if (id == W25Q128_JEDEC_ID)
-        {
-            *id_out = id;
-            return RT_EOK;
-        }
-    }
-
-    return RT_ERROR;
-}
-
-/* 读取状态寄存器 */
-rt_err_t W25Q128_ReadStatusReg(uint8_t reg_num, uint8_t *status)
-{
-    if (!status || reg_num > 3)
-        return RT_EINVAL;
-
-    uint8_t cmd;
-    switch (reg_num)
-    {
-    case 1:
-        cmd = CMD_READ_STATUS_REG1;
-        break;
-    case 2:
-        cmd = CMD_READ_STATUS_REG2;
-        break;
-    case 3:
-        cmd = CMD_READ_STATUS_REG3;
-        break;
-    default:
-        return RT_EINVAL;
-    }
-
-    W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, &cmd, 1, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
-
-    if (HAL_SPI_Receive(&W25Q128_SPI_HANDLE, status, 1, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
-    W25Q128_CS_HIGH();
-
-    return RT_EOK;
-}
-
-/* 写入状态寄存器 */
-rt_err_t W25Q128_WriteStatusReg(uint8_t reg_num, uint8_t status)
-{
-    if (reg_num > 3)
-        return RT_EINVAL;
-
-    uint8_t cmd;
-    switch (reg_num)
-    {
-    case 1:
-        cmd = CMD_WRITE_STATUS_REG1;
-        break;
-    case 2:
-        cmd = CMD_WRITE_STATUS_REG2;
-        break;
-    case 3:
-        cmd = CMD_WRITE_STATUS_REG3;
-        break;
-    default:
-        return RT_EINVAL;
-    }
-
-    if (W25Q128_WriteEnable() != RT_EOK)
-        return RT_ERROR;
-
-    uint8_t buf[2] = {cmd, status};
-    W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, buf, 2, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
-    W25Q128_CS_HIGH();
-
-    return W25Q128_WaitForWriteComplete();
-}
-
-/* 读取数据 */
 rt_err_t W25Q128_ReadData(uint32_t addr, uint8_t *data, uint32_t len)
 {
     if (!data || len == 0)
         return RT_EINVAL;
 
-    uint8_t cmd[5] = {CMD_READ_DATA, (uint8_t)(addr >> 24), (uint8_t)(addr >> 16), (uint8_t)(addr >> 8),
-                      (uint8_t)(addr)};
+    uint8_t cmd[4] = {0x03, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, addr & 0xFF};
 
     W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, cmd, 5, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
 
-    if (HAL_SPI_Receive(&W25Q128_SPI_HANDLE, data, len, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
+    spi_tx_done = 0;
+    HAL_SPI_Transmit_DMA(&W25Q128_SPI_HANDLE, cmd, 4);
+    while (!spi_tx_done)
+        ;
+    spi_tx_done = 0;
+
+    spi_rx_done = 0;
+    HAL_SPI_Receive_DMA(&W25Q128_SPI_HANDLE, data, len);
+    while (!spi_rx_done)
+        ;
+    spi_rx_done = 0;
+
     W25Q128_CS_HIGH();
 
     return RT_EOK;
 }
 
-/* 页编程 */
-rt_err_t W25Q128_PageProgram(uint32_t addr, const uint8_t *data, uint16_t len)
+rt_err_t W25Q128_PageProgram(uint32_t addr, const uint8_t *data, uint32_t len)
 {
     if (!data || len == 0 || len > 256)
         return RT_EINVAL;
 
-    if (addr % 256 + len > 256)
-        return RT_EINVAL; // 不能跨页写入
+    uint8_t cmd[4] = {0x02, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, addr & 0xFF};
 
-    if (W25Q128_WriteEnable() != RT_EOK)
-        return RT_ERROR;
-
-    uint8_t cmd[5] = {CMD_PAGE_PROGRAM, (uint8_t)(addr >> 24), (uint8_t)(addr >> 16), (uint8_t)(addr >> 8),
-                      (uint8_t)(addr)};
+    W25Q128_WriteEnable();
 
     W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, cmd, 5, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
 
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, (uint8_t *)data, len, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
+    spi_tx_done = 0;
+    HAL_SPI_Transmit_DMA(&W25Q128_SPI_HANDLE, cmd, 4);
+    while (!spi_tx_done)
+        ;
+    spi_tx_done = 0;
+
+    spi_tx_done = 0;
+    HAL_SPI_Transmit_DMA(&W25Q128_SPI_HANDLE, (uint8_t *)data, len);
+    while (!spi_tx_done)
+        ;
+    spi_tx_done = 0;
+
     W25Q128_CS_HIGH();
 
-    return W25Q128_WaitForWriteComplete();
+    W25Q128_WaitBusy();
+    return RT_EOK;
 }
 
-/* 扇区擦除 */
-rt_err_t W25Q128_SectorErase(uint32_t addr)
+void W25Q128_WriteEnable(void)
 {
-    if (addr % 4096 != 0)
-        return RT_EINVAL;
-
-    if (W25Q128_WriteEnable() != RT_EOK)
-        return RT_ERROR;
-
-    uint8_t cmd[5] = {CMD_SECTOR_ERASE, (uint8_t)(addr >> 24), (uint8_t)(addr >> 16), (uint8_t)(addr >> 8),
-                      (uint8_t)(addr)};
+    uint8_t cmd = 0x06;
 
     W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, cmd, 5, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
+    spi_tx_done = 0;
+    HAL_SPI_Transmit_DMA(&W25Q128_SPI_HANDLE, &cmd, 1);
+    while (!spi_tx_done)
+        ;
+    spi_tx_done = 0;
     W25Q128_CS_HIGH();
-
-    return W25Q128_WaitForWriteComplete();
 }
 
-/* 块擦除 */
+void W25Q128_WaitBusy(void)
+{
+    uint8_t cmd = 0x05;
+    uint8_t status = 0;
+
+    do
+    {
+        W25Q128_CS_LOW();
+
+        spi_tx_done = 0;
+        HAL_SPI_Transmit_DMA(&W25Q128_SPI_HANDLE, &cmd, 1);
+        while (!spi_tx_done)
+            ;
+        spi_tx_done = 0;
+
+        spi_rx_done = 0;
+        HAL_SPI_Receive_DMA(&W25Q128_SPI_HANDLE, &status, 1);
+        while (!spi_rx_done)
+            ;
+        spi_rx_done = 0;
+
+        W25Q128_CS_HIGH();
+        rt_thread_mdelay(1);
+    } while (status & 0x01);
+}
+
 rt_err_t W25Q128_BlockErase(uint32_t addr)
 {
-    if (addr % 65536 != 0)
-        return RT_EINVAL;
+    uint8_t cmd[4] = {0xD8, (addr >> 16) & 0xFF, (addr >> 8) & 0xFF, addr & 0xFF};
 
-    if (W25Q128_WriteEnable() != RT_EOK)
-        return RT_ERROR;
-
-    uint8_t cmd[5] = {CMD_BLOCK_ERASE, (uint8_t)(addr >> 24), (uint8_t)(addr >> 16), (uint8_t)(addr >> 8),
-                      (uint8_t)(addr)};
+    W25Q128_WriteEnable();
 
     W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, cmd, 5, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
+    spi_tx_done = 0;
+    HAL_SPI_Transmit_DMA(&W25Q128_SPI_HANDLE, cmd, 4);
+    while (!spi_tx_done)
+        ;
+    spi_tx_done = 0;
     W25Q128_CS_HIGH();
 
-    return W25Q128_WaitForWriteComplete();
-}
-
-/* 芯片擦除 */
-rt_err_t W25Q128_ChipErase(void)
-{
-    if (W25Q128_WriteEnable() != RT_EOK)
-        return RT_ERROR;
-
-    uint8_t cmd = CMD_CHIP_ERASE;
-    W25Q128_CS_LOW();
-    if (HAL_SPI_Transmit(&W25Q128_SPI_HANDLE, &cmd, 1, HAL_MAX_DELAY) != HAL_OK)
-    {
-        W25Q128_CS_HIGH();
-        return RT_ERROR;
-    }
-    W25Q128_CS_HIGH();
-    return W25Q128_WaitForWriteComplete();
-}
-
-/* 初始化函数 */
-void Flash_Init(void)
-{
-    if (W25Q128_Init() != RT_EOK)
-    {
-        rt_kprintf("Flash Init Fail\n");
-        return;
-    }
-    rt_kprintf("Flash Init Completed\n");
-
-    uint32_t flash_id = 0;
-    rt_kprintf("Reading Flash ID \n");
-
-    if (Get_And_Check_Flash_ID(&flash_id, 5) == RT_EOK)
-    {
-        rt_kprintf("Flash ID:0x%06X \n", flash_id);
-    }
-    else
-    {
-        rt_kprintf("Check Flash ID False\n");
-    }
+    W25Q128_WaitBusy();
+    return RT_EOK;
 }

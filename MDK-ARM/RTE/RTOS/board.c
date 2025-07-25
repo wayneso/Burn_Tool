@@ -30,7 +30,7 @@ RT_WEAK void *rt_heap_end_get(void)
 {
     return rt_heap + RT_HEAP_SIZE;
 }
-#endif
+#endif 
 
 void rt_os_tick_callback(void)
 {

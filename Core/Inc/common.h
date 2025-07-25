@@ -29,7 +29,6 @@ extern "C"
 #endif
 
 #define PAGE_SIZE 256
-
 #pragma pack(push, 1)  // 关闭字节对齐
 
 typedef struct {
@@ -43,7 +42,6 @@ typedef struct {
 #pragma pack(pop)
 
 #define Bin_Data_t_SIZE sizeof(Bin_Data_t)
-static Bin_Data_t Bin_Data;     // 串口接收数据缓冲
 
 enum {
     ERASE_CHIP_ORDER,

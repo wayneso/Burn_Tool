@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-17 21:07:26
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-20 04:16:54
+ * @LastEditTime: 2025-07-24 01:42:53
  * @FilePath: \RTD_BURN_TOOL\Core\Src\test.c
  * @Description:
  *
@@ -14,6 +14,54 @@
 #include <rtthread.h>
 #include <string.h> // for memcmp
 
+#include "w25q128.h"
+
+#define TEST_ADDR  0x000000  // 读写起始地址
+#define TEST_LEN   256       // 读写长度
+
+void W25Q128_ReadWrite_Test(void)
+{
+    uint8_t write_buf[TEST_LEN];
+    uint8_t read_buf[TEST_LEN];
+
+    // 填充写缓冲区数据（示例写入连续数字）
+    for (int i = 0; i < TEST_LEN; i++)
+    {
+        write_buf[i] = i;
+    }
+
+    // 擦除对应块，保证可以写
+    W25Q128_BlockErase(TEST_ADDR);
+
+    // 写数据到 Flash
+    if (W25Q128_PageProgram(TEST_ADDR, write_buf, TEST_LEN) == RT_EOK)
+    {
+        rt_kprintf("写入成功\r\n");
+    }
+    else
+    {
+        rt_kprintf("写入失败\r\n");
+        return;
+    }
+
+    // 读数据回读缓冲区
+    if (W25Q128_ReadData(TEST_ADDR, read_buf, TEST_LEN) == RT_EOK)
+    {
+        rt_kprintf("读取成功，前十个数据:\r\n");
+        for (int i = 0; i < 10; i++)
+        {
+            rt_kprintf("%02X ", read_buf[i]);
+        }
+        rt_kprintf("\r\n");
+    }
+    else
+    {
+        rt_kprintf("读取失败\r\n");
+    }
+}
+
+
+#if 0
 #define TEST_SECTOR_ADDR 0x000000 // 测试地址起点
 #define TEST_DATA_SIZE 256        // 每次写入/读取数据字节数（建议为页大小）
 static uint8_t write_data[TEST_DATA_SIZE];
@@ -89,3 +137,4 @@ void w25q128_chip_erase(void)
     int ms = (int)((use_sec - sec) * 1000);
     rt_kprintf("Chip erase finished, use time: %d.%03d s\n", sec, ms);
 }
+#endif
