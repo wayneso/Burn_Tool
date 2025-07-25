@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-10 18:20:54
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-24 01:41:46
+ * @LastEditTime: 2025-07-25 19:06:52
  * @FilePath: \RTD_BURN_TOOL\HardWare\Flash\W25Q128.h
  * @Description: 
  * 
@@ -16,8 +16,6 @@
 #include "stm32f4xx_hal.h"
 
 #define W25Q128_SPI_HANDLE hspi1
-
-
 
 /* GPIO CS 口定义 */
 #define W25Q128_CS_GPIO_PORT     GPIOA
@@ -43,6 +41,8 @@ uint32_t W25Q128_ReadID(void);
 rt_err_t W25Q128_ReadData(uint32_t addr, uint8_t *data, uint32_t len);
 rt_err_t W25Q128_PageProgram(uint32_t addr, const uint8_t *data, uint32_t len);
 rt_err_t W25Q128_BlockErase(uint32_t addr);
+rt_err_t W25Q128_ChipErase(void);
+rt_err_t W25Q128_Erase_From_Zero_To(uint32_t addr);
 
 void W25Q128_WriteEnable(void);
 void W25Q128_WaitBusy(void);

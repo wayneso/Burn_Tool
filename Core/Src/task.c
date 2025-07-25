@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-24 01:39:32
+ * @LastEditTime: 2025-07-25 21:19:14
  * @FilePath: \RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
@@ -59,10 +59,10 @@ int task_sample(void)
 
 extern UART_HandleTypeDef huart1;
 #define FLASH_START_ADDR 0x000000
-Bin_Data_t Bin_Data;
+Bin_Data_t Bin_Data = {0};
 uint8_t checksum = 0;
 uint8_t rx_buf[256] = {0};
-uint8_t tx_buf[256] = {1};
+uint8_t tx_buf[256] = {0};
 static char Receive_Bin_Task_stack[TASK_STACK_SIZE_HUGE];
 static struct rt_thread Receive_Bin_Task;
 static void Receive_Bin_Task_entry(void *param)
@@ -77,39 +77,31 @@ static void Receive_Bin_Task_entry(void *param)
             switch (Bin_Data.order)
             {
             case ERASE_CHIP_ORDER:
-                rt_kprintf("erase chip order runing\r\n");
-                // if (W25Q128_ChipErase() == RT_EOK)
-                //     rt_kprintf("erase chip finish\n");
-                // else
-                //     rt_kprintf("erase chip fail\n");
-                // w25q128_perf_test();
                 if (addr == 0)
                 {
-                    rt_kprintf("w25q128_chip_erase finish\r\n");
-                    // w25q128_chip_erase();
-                    W25Q128_ReadWrite_Test();
+                    rt_kprintf("w25q128_chip_erase running\r\n");
+                    w25q128_chip_erase();
+                    // W25Q128_ReadWrite_Test();
                 }
-
                 else
                 {
-                    // if (W25Q128_BlockErase(addr) == RT_EOK)
-                    // {
-                    //     memset(&tx_buf, 1, 256);
-                    //     rt_kprintf("W25Q128_BlockErase finish! Addr: 0x%06X\r\n", addr);
-                    //     if (W25Q128_PageProgram(FLASH_START_ADDR, tx_buf, 256) == RT_EOK)
-                    //     {
-                    //         if (W25Q128_ReadData(FLASH_START_ADDR, rx_buf, 256) == RT_EOK)
-                    //         {
-                    //             for (size_t i = 0; i < 5; i++)
-                    //             {
-                    //                 rt_kprintf("%d\r\n", rx_buf[i]);
-                    //             }
-                    //         }
-                    //     }
-                    // }
+                    if (W25Q128_Erase_From_Zero_To(addr) == RT_EOK)
+                    {
+                        rt_kprintf("W25Q128_BlockErase finish! Addr: 0x%06X\r\n", addr);
+                        if (W25Q128_PageProgram(FLASH_START_ADDR, Bin_Data.data, 256) == RT_EOK)
+                        {
+                            rt_kprintf("write finish!\r\n");
+                            if (W25Q128_ReadData(FLASH_START_ADDR, rx_buf, 256) == RT_EOK)
+                            {
+                                for (size_t i = 0; i < 10; i++)
+                                {
+                                    rt_kprintf("%d\r\n", rx_buf[i]);
+                                }
+                            }
+                        }
+                    }
                 }
 
-                break;
             case SENT_BIN_DATA_ORDER:
                 checksum = 0;
                 for (int i = 0; i < PAGE_SIZE; ++i)

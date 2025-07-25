@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-17 21:07:26
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-24 01:42:53
+ * @LastEditTime: 2025-07-25 18:19:02
  * @FilePath: \RTD_BURN_TOOL\Core\Src\test.c
  * @Description:
  *
@@ -27,7 +27,7 @@ void W25Q128_ReadWrite_Test(void)
     // 填充写缓冲区数据（示例写入连续数字）
     for (int i = 0; i < TEST_LEN; i++)
     {
-        write_buf[i] = i;
+        write_buf[i] = i + 20;
     }
 
     // 擦除对应块，保证可以写
@@ -60,7 +60,20 @@ void W25Q128_ReadWrite_Test(void)
     }
 }
 
-
+void w25q128_chip_erase(void)
+{
+    uint32_t start_tick = rt_tick_get();
+    if (W25Q128_ChipErase() != RT_EOK)
+    {
+        rt_kprintf("Chip erase failed!\n");
+        return;
+    }
+    uint32_t use_tick = rt_tick_get() - start_tick;
+    float use_sec = use_tick * 1.0f / RT_TICK_PER_SECOND;
+    int sec = (int)use_sec;
+    int ms = (int)((use_sec - sec) * 1000);
+    rt_kprintf("Chip erase finished, use time: %d.%03d s\n", sec, ms);
+}
 #if 0
 #define TEST_SECTOR_ADDR 0x000000 // 测试地址起点
 #define TEST_DATA_SIZE 256        // 每次写入/读取数据字节数（建议为页大小）
@@ -123,18 +136,5 @@ void w25q128_perf_test(void)
     rt_kprintf("Read speed: %d.%02d KB/s\n", read_speed_int / 100, read_speed_int % 100);
 }
 
-void w25q128_chip_erase(void)
-{
-    uint32_t start_tick = rt_tick_get();
-    if (W25Q128_ChipErase() != RT_EOK)
-    {
-        rt_kprintf("Chip erase failed!\n");
-        return;
-    }
-    uint32_t use_tick = rt_tick_get() - start_tick;
-    float use_sec = use_tick * 1.0f / RT_TICK_PER_SECOND;
-    int sec = (int)use_sec;
-    int ms = (int)((use_sec - sec) * 1000);
-    rt_kprintf("Chip erase finished, use time: %d.%03d s\n", sec, ms);
-}
+
 #endif

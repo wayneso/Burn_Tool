@@ -59,12 +59,12 @@
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-void System_Init(void);
 
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+void System_Init(void);
 
 /* USER CODE END 0 */
 
@@ -109,10 +109,8 @@ int main(void)
     while (1)
     {
 
-        // Flash_Init();
         rt_thread_mdelay(1000);
         /* USER CODE END WHILE */
-
         /* USER CODE BEGIN 3 */
     }
     /* USER CODE END 3 */
@@ -166,12 +164,12 @@ void SystemClock_Config(void)
 void System_Init(void)
 {
     rt_kprintf("System init\r\n");
-
     MX_GPIO_Init();
     MX_DMA_Init();
     MX_SPI1_Init();
     LCD_Init();
     W25Q128_Init();
+    Task_Init();
 }
 /* USER CODE END 4 */
 
