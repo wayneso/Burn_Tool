@@ -1,3 +1,13 @@
+/*
+ * @Author: WayneLouise 2546850503@qq.com
+ * @Date: 2025-07-10 18:20:54
+ * @LastEditors: WayneLouise 2546850503@qq.com
+ * @LastEditTime: 2025-07-27 01:59:01
+ * @FilePath: \RTD_BURN_TOOL\HardWare\LCD\lcd.h
+ * @Description: 
+ * 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 #ifndef __LCD_H
 #define __LCD_H		
 #include "common.h"
@@ -22,6 +32,7 @@ void LCD_ShowIntNum(u16 x,u16 y,u16 num,u8 len,u16 fc,u16 bc,u8 sizey);//œ‘ æ’˚ 
 void LCD_ShowFloatNum1(u16 x,u16 y,float num,u8 len,u16 fc,u16 bc,u8 sizey);//œ‘ æ¡ΩŒª–° ˝±‰¡ø
 
 void LCD_ShowPicture(u16 x,u16 y,u16 length,u16 width,const u8 pic[]);//œ‘ æÕº∆¨
+void LCD_ShowHexNum(u16 x, u16 y, uint32_t num, u8 len, u16 fc, u16 bc, u8 sizey);
 
 
 //ª≠± —’…´

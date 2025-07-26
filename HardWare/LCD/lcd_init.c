@@ -1,4 +1,5 @@
 #include "lcd_init.h"
+#include "W25Q128.h"
 #include "common.h"
 #include "gpio.h"
 #include "lcd.h"
@@ -237,5 +238,10 @@ void LCD_Init(void)
     LCD_Fill(0, 0, LCD_W, LCD_H, WHITE);
     LCD_ShowString(35, 1, "RTD", BLACK, WHITE, 16, 0);
     LCD_ShowChinese(60, 1, "ÉÕÂ¼¹¤¾ß", BLACK, WHITE, 16, 0);
+    uint32_t real_data_len = Detect_Flash_Bin_Length();
+    uint32_t checksum = Calculate_Flash_Bin_Checksum(real_data_len);
+    LCD_ShowString(10, 20, "Flash Bin Checksum", BLACK, WHITE, 16, 0);
+    LCD_ShowString(35, 40, "0x", BLACK, WHITE, 16, 0);
+    LCD_ShowHexNum(52, 40, checksum, 8, RED, WHITE, 16);
 
 }

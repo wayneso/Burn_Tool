@@ -1,24 +1,18 @@
 #include "w25q128.h"
+#include "common.h"
 #include "rtthread.h"
 #include "spi.h"
-
-#define DUMMY_BYTE 0xFF
-#define TIMEOUT 1000
+#include <string.h>
 
 extern SPI_HandleTypeDef W25Q128_SPI_HANDLE;
-
 /* 接收完成标志位 */
 volatile uint8_t spi_rx_done = 0;
 volatile uint8_t spi_tx_done = 0;
-
-static struct rt_semaphore spi_tx_sem;
-static struct rt_semaphore spi_rx_sem;
 
 void HAL_SPI_TxCpltCallback(SPI_HandleTypeDef *hspi)
 {
     if (hspi == &W25Q128_SPI_HANDLE)
     {
-        // rt_sem_release(&spi_tx_sem);
         spi_tx_done = 1;
     }
 }
@@ -27,7 +21,6 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi)
 {
     if (hspi == &W25Q128_SPI_HANDLE)
     {
-        // rt_sem_release(&spi_rx_sem);
         spi_rx_done = 1;
     }
 }
@@ -37,14 +30,10 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
     {
         spi_tx_done = 1;
         spi_rx_done = 1;
-        // rt_sem_release(&spi_rx_sem);
-        // rt_sem_release(&spi_tx_sem);
     }
 }
 void W25Q128_Init(void)
 {
-    // rt_sem_init(&spi_tx_sem, "spi_tx", 0, RT_IPC_FLAG_FIFO);
-    // rt_sem_init(&spi_rx_sem, "spi_rx", 0, RT_IPC_FLAG_FIFO);
     W25Q128_WriteEnable();
     W25Q128_CS_HIGH();
     rt_kprintf("Flash init\r\n");
@@ -62,11 +51,7 @@ uint32_t W25Q128_ReadID(void)
 
     while (!spi_tx_done || !spi_rx_done)
         ;
-    // rt_sem_take(&spi_tx_sem, RT_WAITING_FOREVER);
-    // rt_sem_take(&spi_rx_sem, RT_WAITING_FOREVER);
     W25Q128_CS_HIGH();
- 
-    // rx_buf[0] 是返回的第一个字节，通常是命令无效，可以忽略
     return (rx_buf[1] << 16) | (rx_buf[2] << 8) | rx_buf[3];
 }
 
@@ -230,4 +215,84 @@ rt_err_t W25Q128_Erase_From_Zero_To(uint32_t addr)
 
     return RT_EOK;
 }
+static bool is_ff_block(uint32_t addr, uint32_t len)
+{
+    uint8_t buf[256]; // 也可以是1024，视情况
+    uint32_t offset = 0;
 
+    while (offset < len)
+    {
+        uint32_t read_len = ((len - offset) >= sizeof(buf)) ? sizeof(buf) : (len - offset);
+        if (W25Q128_ReadData(addr + offset, buf, read_len) != RT_EOK)
+        {
+            rt_kprintf("读取 Flash 失败: 0x%06X\n", addr + offset);
+            return false;
+        }
+
+        for (uint32_t i = 0; i < read_len; i++)
+        {
+            if (buf[i] != 0xFF)
+                return false; // 发现非0xFF，说明后面还有数据
+        }
+
+        offset += read_len;
+    }
+
+    return true; // 全部是0xFF
+}
+
+uint32_t Detect_Flash_Bin_Length(void)
+{
+    if (is_ff_block(0x00000, 4 * 1024))
+    {
+        rt_kprintf("未检测到有效 bin 数据。\r\n");
+        return 0;
+    }
+    else if (is_ff_block(0x40000, 4 * 1024))
+    {
+        rt_kprintf("检测到 Flash 中存在 256KB bin 文件。\r\n");
+        return 256 * 1024;
+    }
+    else if (is_ff_block(0xF0000, 4 * 1024))
+    {
+        rt_kprintf("检测到 Flash 中存在 960KB bin 文件。\r\n");
+        return 960 * 1024;
+    }
+    else
+    {
+        rt_kprintf("未检测到有效 bin 数据。\r\n");
+        return 0;
+    }
+}
+
+uint32_t Calculate_Flash_Bin_Checksum(uint32_t addr)
+{
+    uint32_t flash_bin_checksum = 0;
+    uint8_t Flash_Bin_Rx_buf[1024];
+    uint32_t total_len = addr;
+    uint32_t offset = 0;
+
+    while (offset < total_len)
+    {
+        uint32_t read_len = ((total_len - offset) >= 1024) ? 1024 : (total_len - offset);
+        uint32_t read_addr = FLASH_START_ADDR + offset;
+
+        if (W25Q128_ReadData(read_addr, Flash_Bin_Rx_buf, read_len) == RT_EOK)
+        {
+            for (uint32_t i = 0; i < read_len; i++)
+            {
+                flash_bin_checksum += Flash_Bin_Rx_buf[i];
+            }
+        }
+        else
+        {
+            rt_kprintf(" 读取 Flash 地址 0x%08X 失败！\r\n", read_addr);
+            break;
+        }
+
+        offset += read_len;
+    }
+
+    rt_kprintf("Flash 校验和: 0x%08X\r\n", flash_bin_checksum);
+    return flash_bin_checksum;
+}

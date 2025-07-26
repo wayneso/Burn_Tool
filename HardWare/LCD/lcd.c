@@ -556,3 +556,20 @@ void LCD_ShowPicture(u16 x,u16 y,u16 length,u16 width,const u8 pic[])
 }
 
 
+// 显示16进制数字（支持 u32）
+void LCD_ShowHexNum(u16 x, u16 y, uint32_t num, u8 len, u16 fc, u16 bc, u8 sizey)
+{
+    u8 t;
+    u8 temp;
+    u8 sizex = sizey / 2;
+    
+    for(t = 0; t < len; t++)
+    {
+        temp = (num >> (4 * (len - t - 1))) & 0x0F; // 每次取4位
+        if(temp < 10)
+            LCD_ShowChar(x + t * sizex, y, temp + '0', fc, bc, sizey, 0);
+        else
+            LCD_ShowChar(x + t * sizex, y, temp - 10 + 'A', fc, bc, sizey, 0);
+    }
+}
+

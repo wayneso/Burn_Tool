@@ -167,8 +167,8 @@ void System_Init(void)
     MX_GPIO_Init();
     MX_DMA_Init();
     MX_SPI1_Init();
-    LCD_Init();
     W25Q128_Init();
+    LCD_Init();
     Task_Init();
 }
 /* USER CODE END 4 */

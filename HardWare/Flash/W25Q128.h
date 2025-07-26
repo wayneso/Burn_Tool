@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-10 18:20:54
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-25 19:06:52
+ * @LastEditTime: 2025-07-27 01:44:48
  * @FilePath: \RTD_BURN_TOOL\HardWare\Flash\W25Q128.h
  * @Description: 
  * 
@@ -47,6 +47,6 @@ rt_err_t W25Q128_Erase_From_Zero_To(uint32_t addr);
 void W25Q128_WriteEnable(void);
 void W25Q128_WaitBusy(void);
 
-
-void Flash_Init(void);
+uint32_t Detect_Flash_Bin_Length(void);
+uint32_t Calculate_Flash_Bin_Checksum(uint32_t addr);
 #endif /* __W25Q128_H */
