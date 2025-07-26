@@ -21,7 +21,7 @@ RT_WEAK char rt_hw_console_getchar(void)
 {
     /* Note: the initial value of ch must < 0 */
     int ch = -1;
-
+#if 0
 		//#error "TODO 4: Read a char from the uart and assign it to 'ch'."
     if (__HAL_UART_GET_FLAG(&huart1, UART_FLAG_RXNE) != RESET)
     {
@@ -35,7 +35,7 @@ RT_WEAK char rt_hw_console_getchar(void)
         }
         rt_thread_mdelay(10);
     }
-
+#endif
     return ch;
 }
 

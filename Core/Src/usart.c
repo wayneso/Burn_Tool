@@ -54,7 +54,7 @@ void MX_USART1_UART_Init(void)
     Error_Handler();
   }
   /* USER CODE BEGIN USART1_Init 2 */
-    HAL_NVIC_SetPriority(USART1_IRQn, 10, 10);
+    HAL_NVIC_SetPriority(USART1_IRQn, 5, 5);
     HAL_NVIC_EnableIRQ(USART1_IRQn);
     HAL_UART_Receive_IT(&huart1, (uint8_t *)&Bin_Data, Bin_Data_t_SIZE);
   /* USER CODE END USART1_Init 2 */
@@ -119,7 +119,6 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
     if (huart->Instance == USART1)
     {
-        frame_ready = 1;
         HAL_UART_Receive_IT(&huart1, (uint8_t *)&Bin_Data, Bin_Data_t_SIZE);
     }
 }

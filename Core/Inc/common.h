@@ -28,18 +28,18 @@ extern "C"
 #define LOG(...)
 #endif
 
-#define PAGE_SIZE 256
-#pragma pack(push, 1)  // 关闭字节对齐
+#define PAGE_SIZE 1024
 
+#pragma pack(push, 1)  // 开始1字节对齐
 typedef struct {
     uint8_t header;              // 帧头 0x11
-    uint8_t order;               //命令
+    uint8_t order;               // 命令
     uint8_t addr[3];             // 写入地址，高位在前
     uint8_t data[PAGE_SIZE];     // 要写入的256字节数据
-    uint8_t checksum;            // XOR校验值（仅 data 部分）
+    uint8_t checksum[4];           // checksum校验值（仅 data 部分）
     uint8_t end;                 // 帧尾 0x21
 } Bin_Data_t;
-#pragma pack(pop)
+#pragma pack(pop)  // 恢复默认对齐
 
 #define Bin_Data_t_SIZE sizeof(Bin_Data_t)
 
@@ -50,8 +50,6 @@ enum {
 
 #define Bin_Data_header             0x11
 #define Bin_Data_end                0x21
-
-static volatile uint8_t frame_ready = 0;  // 标志：收到一帧数据
 
 
 uint32_t Calculate_Checksum(const uint8_t *data, size_t len);
