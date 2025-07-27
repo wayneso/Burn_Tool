@@ -98,7 +98,6 @@ rt_err_t W25Q128_PageProgram(uint32_t addr, const uint8_t *data, uint32_t len)
         ;
     spi_tx_done = 0;
 
-    spi_tx_done = 0;
     HAL_SPI_Transmit_DMA(&W25Q128_SPI_HANDLE, (uint8_t *)data, len);
     while (!spi_tx_done)
         ;

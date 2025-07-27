@@ -28,7 +28,7 @@ extern "C"
 #define LOG(...)
 #endif
 
-#define PAGE_SIZE 4096
+#define PAGE_SIZE   4096
 #define FLASH_START_ADDR 0x000000
 
 #pragma pack(push, 1)  // 开始1字节对齐
