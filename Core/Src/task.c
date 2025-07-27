@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-27 02:14:17
+ * @LastEditTime: 2025-07-27 16:50:28
  * @FilePath: \RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
@@ -41,43 +41,22 @@
 #include "task.h"
 #include "W25Q128.h"
 #include "common.h"
+#include "lcd.h"
 #include "test.h"
 #include <rtthread.h>
 #include <string.h>
-#include "lcd.h"
-/* 定义任务栈空间 */
-ALIGN(RT_ALIGN_SIZE)
-static char thread_stack[TASK_STACK_SIZE_LARGE];
-static struct rt_thread thread;
-static void thread_entry(void *param)
-{
-    while (1)
-    {
-        rt_kprintf("task runing\r\n");
-        // w25q128_perf_test();
-        rt_thread_mdelay(10000);
-    }
-}
-/* 线程示例 */
-int task_sample(void)
-{
-    rt_thread_init(&thread, "thread", thread_entry, RT_NULL, &thread_stack[0], sizeof(thread_stack),
-                   TASK_PRIORITY_NORMAL - 1, THREAD_TIMESLICE);
-    rt_thread_startup(&thread);
 
-    return 0;
-}
+ALIGN(RT_ALIGN_SIZE)
 
 extern UART_HandleTypeDef huart1;
 Bin_Data_t Bin_Data = {0};
 uint32_t checksum = 0;
 uint8_t rx_buf[256] = {0};
 const uint8_t Finish_Message[4] = {0x20, 0x01, 0x07, 0x20};
-static char Receive_Bin_Task_stack[4096];
+static char Receive_Bin_Task_stack[TASK_STACK_SIZE_MAXIMUM];
 static struct rt_thread Receive_Bin_Task;
 static void Receive_Bin_Task_entry(void *param)
 {
-
     while (1)
     {
         if (Bin_Data.header == Bin_Data_header && Bin_Data.end == Bin_Data_end)
@@ -109,10 +88,6 @@ static void Receive_Bin_Task_entry(void *param)
                 {
                     rt_kprintf("Checksum error! expected: 0x%08X, received: 0x%08X\n", checksum, checksum_rece);
                     break;
-                }
-                else
-                {
-                    rt_kprintf("Checksum expected: 0x%08X, received: 0x%08X\n", checksum, checksum_rece);
                 }
                 bool all_success = true;
                 for (size_t i = 0; i < PAGE_SIZE / 256; i++)
@@ -170,16 +145,16 @@ static void Receive_Bin_Task_entry(void *param)
 
                     offset += read_len;
                 }
-
-                rt_kprintf("Flash 校验和: 0x%08X\n", flash_bin_checksum);
-                LCD_ShowHexNum(45, 40, flash_bin_checksum, 8, RED, WHITE, 16);
+                rt_kprintf("请检查Checksum与RTD Tool是否一致\r\n");
+                rt_kprintf("Flash内bin文件checksum: 0x%08X\r\n", flash_bin_checksum);
+                LCD_ShowHexNum(52, 40, flash_bin_checksum, 8, RED, WHITE, 16);
                 break;
             default:
                 break;
             }
             memset(&Bin_Data, 0, Bin_Data_t_SIZE);
         }
-        rt_thread_mdelay(1); // 防止任务跑满CPU
+        rt_thread_mdelay(10); // 防止任务跑满CPU
     }
 }
 
@@ -191,8 +166,6 @@ int Receive_Bin_Task_Init(void)
 
     return 0;
 }
-
-MSH_CMD_EXPORT(task_sample, task sample);
 
 void Task_Init(void)
 {
