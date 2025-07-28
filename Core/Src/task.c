@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-28 00:35:15
+ * @LastEditTime: 2025-07-29 00:35:30
  * @FilePath: \RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
@@ -50,18 +50,25 @@ ALIGN(RT_ALIGN_SIZE)
 
 extern UART_HandleTypeDef huart1;
 Bin_Data_t Bin_Data = {0};
-uint32_t checksum = 0;
-uint8_t rx_buf[256] = {0};
-const uint8_t Finish_Message[4] = {0x20, 0x01, 0x07, 0x20};
+
 static char Receive_Bin_Task_stack[TASK_STACK_SIZE_MAXIMUM];
 static struct rt_thread Receive_Bin_Task;
 static void Receive_Bin_Task_entry(void *param)
 {
+    uint32_t addr;
+    uint32_t checksum = 0;
+    const uint8_t Finish_Message[4] = {0x20, 0x01, 0x07, 0x20};
+    uint32_t flash_bin_checksum = 0;
+    uint8_t Flash_Bin_Rx_buf[1024];
+    uint32_t total_len; // addr 是最终地址，不是块数量
+    uint32_t offset = 0;
+    bool all_success = true;
+
     while (1)
     {
         if (Bin_Data.header == Bin_Data_header && Bin_Data.end == Bin_Data_end)
         {
-            uint32_t addr = (Bin_Data.addr[0] << 16) | (Bin_Data.addr[1] << 8) | Bin_Data.addr[2];
+            addr = (Bin_Data.addr[0] << 16) | (Bin_Data.addr[1] << 8) | Bin_Data.addr[2];
             uint32_t checksum_rece = (Bin_Data.checksum[0] << 24) | (Bin_Data.checksum[1] << 16) |
                                      (Bin_Data.checksum[2] << 8) | Bin_Data.checksum[3];
 
@@ -74,9 +81,20 @@ static void Receive_Bin_Task_entry(void *param)
                 }
                 else
                 {
+                    rt_kprintf("正在擦除Flash，请稍等...\r\n");
+
+                    uint32_t start_tick = rt_tick_get();
+
                     if (W25Q128_Erase_From_Zero_To(addr) == RT_EOK)
                     {
-                        rt_kprintf("Flash Erase finish! Addr: 0x%06X\r\n", addr);
+                        uint32_t elapsed_tick = rt_tick_get() - start_tick;
+                        uint32_t elapsed_seconds = elapsed_tick / RT_TICK_PER_SECOND;
+                        // rt_kprintf("Flash Erase Finished! Addr: 0x%06X\r\n", addr);
+                        rt_kprintf("擦除完成，用时: %d 秒.\r\n", elapsed_seconds);
+                    }
+                    else
+                    {
+                        rt_kprintf("Flash Erase Failed!\r\n");
                     }
                 }
                 break;
@@ -89,22 +107,10 @@ static void Receive_Bin_Task_entry(void *param)
                     rt_kprintf("Checksum error! expected: 0x%08X, received: 0x%08X\n", checksum, checksum_rece);
                     break;
                 }
-                bool all_success = true;
                 for (size_t i = 0; i < PAGE_SIZE / 256; i++)
                 {
                     uint32_t page_addr = addr + i * 256;
-
-                    if (W25Q128_PageProgram(page_addr, &Bin_Data.data[i * 256], 256) == RT_EOK)
-                    {
-                        // rt_kprintf("write addr: 0x%06X\r\n", page_addr);
-
-                        if (W25Q128_ReadData(page_addr, rx_buf, 256) != RT_EOK)
-                        {
-                            all_success = false;
-                            break;
-                        }
-                    }
-                    else
+                    if (W25Q128_PageProgram(page_addr, &Bin_Data.data[i * 256], 256) != RT_EOK)
                     {
                         rt_kprintf("Write failed at addr: 0x%06X\n", page_addr);
                         all_success = false;
@@ -120,11 +126,7 @@ static void Receive_Bin_Task_entry(void *param)
 
                 break;
             case FINISH_ORDER:
-                uint32_t flash_bin_checksum = 0;
-                uint8_t Flash_Bin_Rx_buf[1024];
-                uint32_t total_len = addr; // addr 是最终地址，不是块数量
-                uint32_t offset = 0;
-
+                total_len = addr;
                 while (offset < total_len)
                 {
                     uint32_t read_len = ((total_len - offset) >= 1024) ? 1024 : (total_len - offset);
@@ -145,7 +147,6 @@ static void Receive_Bin_Task_entry(void *param)
 
                     offset += read_len;
                 }
-                rt_kprintf("请检查Checksum与RTD Tool是否一致\r\n");
                 rt_kprintf("Flash内bin文件checksum: 0x%08X\r\n", flash_bin_checksum);
                 LCD_ShowHexNum(52, 40, flash_bin_checksum, 8, RED, WHITE, 16);
                 break;

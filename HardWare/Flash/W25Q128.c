@@ -202,7 +202,7 @@ rt_err_t W25Q128_Erase_From_Zero_To(uint32_t addr)
 
     while (current_addr < end_addr)
     {
-        rt_kprintf("Erasing block at 0x%06X...\n", current_addr);
+        // rt_kprintf("Erasing block at 0x%06X...\n", current_addr);
         rt_err_t ret = W25Q128_BlockErase(current_addr);
         if (ret != RT_EOK)
         {
@@ -244,22 +244,22 @@ uint32_t Detect_Flash_Bin_Length(void)
 {
     if (is_ff_block(0x00000, 4 * 1024))
     {
-        rt_kprintf("未检测到有效 bin 数据。\r\n");
+        rt_kprintf("未检测到有效 bin 数据.\r\n");
         return 0;
     }
     else if (is_ff_block(0x40000, 4 * 1024))
     {
-        rt_kprintf("检测到 Flash 中存在 256KB bin 文件。\r\n");
+        rt_kprintf("检测到 Flash 中存在 256KB bin 文件.\r\n");
         return 256 * 1024;
     }
     else if (is_ff_block(0xF0000, 4 * 1024))
     {
-        rt_kprintf("检测到 Flash 中存在 960KB bin 文件。\r\n");
+        rt_kprintf("检测到 Flash 中存在 960KB bin 文件.\r\n");
         return 960 * 1024;
     }
     else
     {
-        rt_kprintf("未检测到有效 bin 数据。\r\n");
+        rt_kprintf("未检测到有效 bin 数据.\r\n");
         return 0;
     }
 }
@@ -285,7 +285,7 @@ uint32_t Calculate_Flash_Bin_Checksum(uint32_t addr)
         }
         else
         {
-            rt_kprintf(" 读取 Flash 地址 0x%08X 失败！\r\n", read_addr);
+            rt_kprintf(" 读取 Flash 地址 0x%08X 失败.\r\n", read_addr);
             break;
         }
 

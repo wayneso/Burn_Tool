@@ -1,3 +1,13 @@
+/*
+ * @Author: WayneLouise 2546850503@qq.com
+ * @Date: 2025-07-10 18:20:53
+ * @LastEditors: WayneLouise 2546850503@qq.com
+ * @LastEditTime: 2025-07-29 00:15:29
+ * @FilePath: \RTD_BURN_TOOL\Core\Inc\common.h
+ * @Description: 
+ * 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 #ifndef __COMMON_H
 #define __COMMON_H
 
@@ -28,7 +38,7 @@ extern "C"
 #define LOG(...)
 #endif
 
-#define PAGE_SIZE   4096
+#define PAGE_SIZE   1024//8192//4096
 #define FLASH_START_ADDR 0x000000
 
 #pragma pack(push, 1)  // 开始1字节对齐

@@ -2769,8 +2769,5 @@ const unsigned char gImage_HINEEN[40960] = { /* 0X10,0X10,0X00,0XA0,0X00,0X80,0X
 		
     };
     
-#endif
-
-
-
 		
+#endif
