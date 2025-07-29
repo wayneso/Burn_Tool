@@ -66,6 +66,35 @@ void SystemClock_Config(void);
 /* USER CODE BEGIN 0 */
 void System_Init(void);
 
+uint8_t tx_data[] = "HelloI2C";
+uint8_t rx_data[10];
+
+void I2C_Test(void)
+{
+    rt_kprintf("I2C Test\r\n");
+
+    HAL_StatusTypeDef ret;
+    // 主机发送数据
+    ret = HAL_I2C_Master_Transmit(&hi2c1, 0xA0, tx_data, sizeof(tx_data), 1000);
+    if (ret != HAL_OK)
+    {
+        rt_kprintf("Master transmit failed\r\n");
+        return;
+    }
+
+    // // 从机准备接收（必须先准备好）
+    // ret = HAL_I2C_Slave_Receive(&hi2c2, rx_data, sizeof(tx_data), 1000);
+    // if (ret != HAL_OK)
+    // {
+    //     rt_kprintf("Slave receive failed\r\n");
+    //     return;
+    // }
+
+
+
+    rt_kprintf("I2C slave received: %s\r\n", rx_data);
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -108,6 +137,8 @@ int main(void)
     /* USER CODE BEGIN WHILE */
     while (1)
     {
+
+        I2C_Test();
 
         rt_thread_mdelay(1000);
         /* USER CODE END WHILE */
@@ -169,6 +200,8 @@ void System_Init(void)
     MX_SPI1_Init();
     W25Q128_Init();
     LCD_Init();
+    MX_I2C1_Init();
+    MX_I2C2_Init();
     Task_Init();
 }
 /* USER CODE END 4 */

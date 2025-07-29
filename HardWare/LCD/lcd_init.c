@@ -8,14 +8,18 @@
 #include "stm32f4xx_hal.h"
 void LCD_GPIO_Init(void)
 {
+    __HAL_RCC_GPIOA_CLK_ENABLE();
     __HAL_RCC_GPIOB_CLK_ENABLE();
     GPIO_InitTypeDef GPIO_InitStructure = {0};
-    GPIO_InitStructure.Pin =
-        LCD_SCLK_GPIO_PIN | LCD_MOSI_GPIO_PIN | LCD_RES_GPIO_PIN | LCD_DC_GPIO_PIN | LCD_CS_GPIO_PIN;
+    GPIO_InitStructure.Pin = LCD_SCLK_GPIO_PIN | LCD_MOSI_GPIO_PIN | LCD_RES_GPIO_PIN | LCD_DC_GPIO_PIN;
     GPIO_InitStructure.Mode = GPIO_MODE_OUTPUT_PP; // 推挽输出
-    GPIO_InitStructure.Pull = GPIO_NOPULL;         // 无上下拉`
+    GPIO_InitStructure.Pull = GPIO_NOPULL;         // 无上下拉
     GPIO_InitStructure.Speed = GPIO_SPEED_FREQ_HIGH;
-    HAL_GPIO_Init(LCD_GPIO_PORT, &GPIO_InitStructure);
+    HAL_GPIO_Init(LCD_SCLK_GPIO, &GPIO_InitStructure);
+
+    GPIO_InitStructure.Pin = LCD_CS_GPIO_PIN | LCD_BLK_GPIO_PIN;
+    HAL_GPIO_Init(LCD_CS_GPIO, &GPIO_InitStructure);
+
     LCD_CS_Set();   // 片选高电平
     LCD_DC_Set();   // 数据/命令高电平
     LCD_RES_Set();  // 复位高电平
@@ -243,5 +247,4 @@ void LCD_Init(void)
     LCD_ShowString(10, 20, "Flash Bin Checksum", BLACK, WHITE, 16, 0);
     LCD_ShowString(35, 40, "0x", BLACK, WHITE, 16, 0);
     LCD_ShowHexNum(52, 40, checksum, 8, RED, WHITE, 16);
-
 }

@@ -214,6 +214,9 @@ rt_err_t W25Q128_Erase_From_Zero_To(uint32_t addr)
 
     return RT_EOK;
 }
+
+
+
 static bool is_ff_block(uint32_t addr, uint32_t len)
 {
     uint8_t buf[256]; // 也可以是1024，视情况

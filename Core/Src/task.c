@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-29 00:35:30
+ * @LastEditTime: 2025-07-29 22:37:07
  * @FilePath: \RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
@@ -155,7 +155,7 @@ static void Receive_Bin_Task_entry(void *param)
             }
             memset(&Bin_Data, 0, Bin_Data_t_SIZE);
         }
-        rt_thread_mdelay(1); // 防止任务跑满CPU
+        rt_thread_mdelay(10); // 防止任务跑满CPU
     }
 }
 

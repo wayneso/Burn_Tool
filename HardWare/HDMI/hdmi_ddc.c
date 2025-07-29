@@ -1,3 +1,13 @@
+/*
+ * @Author: WayneLouise 2546850503@qq.com
+ * @Date: 2025-07-27 16:31:34
+ * @LastEditors: WayneLouise 2546850503@qq.com
+ * @LastEditTime: 2025-07-29 20:45:56
+ * @FilePath: \RTD_BURN_TOOL\HardWare\HDMI\hdmi_ddc.c
+ * @Description: 
+ * 
+ * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
+ */
 #include "hdmi.h"
 #include "common.h"
 #include "rtthread.h"
@@ -7,7 +17,6 @@
 
 extern I2C_HandleTypeDef hi2c1;  // I2C1句柄
 
-#define DDC_I2C_ADDR  0x50  // 从设备地址，根据对方设置决定
 
 HAL_StatusTypeDef HDMI_DDC_Write(uint8_t reg, uint8_t* data, uint16_t size)
 {
