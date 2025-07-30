@@ -32,6 +32,8 @@
 "hk_burn_tool\w25q128.o"
 "hk_burn_tool\lcd.o"
 "hk_burn_tool\lcd_init.o"
+"hk_burn_tool\hdmi_ddc.o"
+"hk_burn_tool\tca9548a.o"
 "hk_burn_tool\cmd.o"
 "hk_burn_tool\msh.o"
 "hk_burn_tool\shell.o"

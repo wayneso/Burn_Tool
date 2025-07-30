@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-29 22:37:07
+ * @LastEditTime: 2025-07-30 19:56:26
  * @FilePath: \RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
@@ -120,7 +120,7 @@ static void Receive_Bin_Task_entry(void *param)
 
                 if (all_success)
                 {
-                    HAL_UART_Transmit(&huart1, Finish_Message, 4, 20);
+                    HAL_UART_Transmit(&huart1, Finish_Message, 4, 10);
                     // rt_kprintf("已写入 \r\n");
                 }
 

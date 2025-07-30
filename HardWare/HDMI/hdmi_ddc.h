@@ -1,5 +1,5 @@
-#ifndef __HDMI_DDC_H
-#define __HDMI_DDC_H
+#ifndef _HDMI_DDC_H
+#define _HDMI_DDC_H
 
 #include "common.h"
 

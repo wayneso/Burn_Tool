@@ -36,7 +36,6 @@ void W25Q128_Init(void)
 {
     W25Q128_WriteEnable();
     W25Q128_CS_HIGH();
-    rt_kprintf("Flash init\r\n");
     uint32_t Flash_ID = W25Q128_ReadID();
     rt_kprintf("Flash ID: 0x%06X\r\n", Flash_ID);
 }
