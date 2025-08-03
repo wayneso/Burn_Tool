@@ -103,11 +103,11 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef *uartHandle)
 
         /**USART1 GPIO Configuration
         PA9     ------> USART1_TX
-        PB7     ------> USART1_RX
+        PA10    ------> USART1_RX
         */
         HAL_GPIO_DeInit(GPIOA, GPIO_PIN_9);
 
-        HAL_GPIO_DeInit(GPIOB, GPIO_PIN_7);
+        HAL_GPIO_DeInit(GPIOA, GPIO_PIN_10);
 
         /* USER CODE BEGIN USART1_MspDeInit 1 */
 

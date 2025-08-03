@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-08-03 15:39:47
+ * @LastEditTime: 2025-08-03 15:45:36
  * @FilePath: \MDK-ARMc:\Users\LouiseWayne\Desktop\RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
@@ -55,12 +55,11 @@ static char Receive_Bin_Task_stack[TASK_STACK_SIZE_MAXIMUM];
 static struct rt_thread Receive_Bin_Task;
 static void Receive_Bin_Task_entry(void *param)
 {
-    uint32_t addr;
+    uint32_t addr = 0;
     uint32_t checksum = 0;
+    uint32_t real_data_len = 0;
     const uint8_t Finish_Message[4] = {0x20, 0x01, 0x07, 0x20};
-    uint8_t Flash_Bin_Rx_buf[1024];
     bool all_success = true;
-
     while (1)
     {
         if (Bin_Data.header == Bin_Data_header && Bin_Data.end == Bin_Data_end)
@@ -87,6 +86,9 @@ static void Receive_Bin_Task_entry(void *param)
                         uint32_t elapsed_tick = rt_tick_get() - start_tick;
                         uint32_t elapsed_seconds = elapsed_tick / RT_TICK_PER_SECOND;
                         rt_kprintf("擦除完成，用时: %d 秒.\r\n", elapsed_seconds);
+                        real_data_len = Detect_Flash_Bin_Length();
+                        checksum = Calculate_Flash_Bin_Checksum(real_data_len);
+                        LCD_ShowHexNum(52, 40, checksum, 8, RED, WHITE, 16);
                     }
                     else
                     {
@@ -117,13 +119,12 @@ static void Receive_Bin_Task_entry(void *param)
                 if (all_success)
                 {
                     HAL_UART_Transmit(&huart1, Finish_Message, 4, 10);
-                    // rt_kprintf("已写入 \r\n");
                 }
 
                 break;
             case FINISH_ORDER:
-                uint32_t real_data_len = Detect_Flash_Bin_Length();
-                uint32_t checksum = Calculate_Flash_Bin_Checksum(real_data_len);
+                real_data_len = Detect_Flash_Bin_Length();
+                checksum = Calculate_Flash_Bin_Checksum(real_data_len);
                 LCD_ShowHexNum(52, 40, checksum, 8, RED, WHITE, 16);
                 break;
             default:
