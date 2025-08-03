@@ -2,8 +2,8 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-30 19:56:26
- * @FilePath: \RTD_BURN_TOOL\Core\Src\task.c
+ * @LastEditTime: 2025-08-03 15:39:47
+ * @FilePath: \MDK-ARMc:\Users\LouiseWayne\Desktop\RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved.
@@ -58,10 +58,7 @@ static void Receive_Bin_Task_entry(void *param)
     uint32_t addr;
     uint32_t checksum = 0;
     const uint8_t Finish_Message[4] = {0x20, 0x01, 0x07, 0x20};
-    uint32_t flash_bin_checksum = 0;
     uint8_t Flash_Bin_Rx_buf[1024];
-    uint32_t total_len; // addr 是最终地址，不是块数量
-    uint32_t offset = 0;
     bool all_success = true;
 
     while (1)
@@ -89,7 +86,6 @@ static void Receive_Bin_Task_entry(void *param)
                     {
                         uint32_t elapsed_tick = rt_tick_get() - start_tick;
                         uint32_t elapsed_seconds = elapsed_tick / RT_TICK_PER_SECOND;
-                        // rt_kprintf("Flash Erase Finished! Addr: 0x%06X\r\n", addr);
                         rt_kprintf("擦除完成，用时: %d 秒.\r\n", elapsed_seconds);
                     }
                     else
@@ -126,29 +122,9 @@ static void Receive_Bin_Task_entry(void *param)
 
                 break;
             case FINISH_ORDER:
-                total_len = addr;
-                while (offset < total_len)
-                {
-                    uint32_t read_len = ((total_len - offset) >= 1024) ? 1024 : (total_len - offset);
-                    uint32_t read_addr = FLASH_START_ADDR + offset;
-
-                    if (W25Q128_ReadData(read_addr, Flash_Bin_Rx_buf, read_len) == RT_EOK)
-                    {
-                        for (uint32_t i = 0; i < read_len; i++)
-                        {
-                            flash_bin_checksum += Flash_Bin_Rx_buf[i];
-                        }
-                    }
-                    else
-                    {
-                        rt_kprintf("读取 Flash 地址 0x%08X 失败！\n", read_addr);
-                        break;
-                    }
-
-                    offset += read_len;
-                }
-                rt_kprintf("Flash内bin文件checksum: 0x%08X\r\n", flash_bin_checksum);
-                LCD_ShowHexNum(52, 40, flash_bin_checksum, 8, RED, WHITE, 16);
+                uint32_t real_data_len = Detect_Flash_Bin_Length();
+                uint32_t checksum = Calculate_Flash_Bin_Checksum(real_data_len);
+                LCD_ShowHexNum(52, 40, checksum, 8, RED, WHITE, 16);
                 break;
             default:
                 break;

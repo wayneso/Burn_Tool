@@ -2,8 +2,8 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-10 18:20:53
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-29 00:15:29
- * @FilePath: \RTD_BURN_TOOL\Core\Inc\common.h
+ * @LastEditTime: 2025-08-03 15:22:50
+ * @FilePath: \MDK-ARMc:\Users\LouiseWayne\Desktop\RTD_BURN_TOOL\Core\Inc\common.h
  * @Description: 
  * 
  * Copyright (c) 2025 by ${git_name_email}, All Rights Reserved. 
@@ -38,7 +38,7 @@ extern "C"
 #define LOG(...)
 #endif
 
-#define PAGE_SIZE   1024//8192//4096
+#define PAGE_SIZE   4096//8192//4096
 #define FLASH_START_ADDR 0x000000
 
 #pragma pack(push, 1)  // 开始1字节对齐
@@ -46,7 +46,7 @@ typedef struct {
     uint8_t header;              // 帧头 0x11
     uint8_t order;               // 命令
     uint8_t addr[3];             // 写入地址，高位在前
-    uint8_t data[PAGE_SIZE];     // 要写入的1024字节数据
+    uint8_t data[PAGE_SIZE];     
     uint8_t checksum[4];           // checksum校验值（仅 data 部分）
     uint8_t end;                 // 帧尾 0x21
 } Bin_Data_t;
