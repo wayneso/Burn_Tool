@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-13 01:02:00
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-08-03 15:45:36
+ * @LastEditTime: 2025-08-05 01:48:36
  * @FilePath: \MDK-ARMc:\Users\LouiseWayne\Desktop\RTD_BURN_TOOL\Core\Src\task.c
  * @Description:
  *
@@ -98,7 +98,6 @@ static void Receive_Bin_Task_entry(void *param)
                 break;
 
             case SENT_BIN_DATA_ORDER:
-                checksum = 0;
                 checksum = Calculate_Checksum(Bin_Data.data, PAGE_SIZE);
                 if (checksum != checksum_rece)
                 {
@@ -132,7 +131,7 @@ static void Receive_Bin_Task_entry(void *param)
             }
             memset(&Bin_Data, 0, Bin_Data_t_SIZE);
         }
-        rt_thread_mdelay(10); // 防止任务跑满CPU
+        rt_thread_mdelay(10);
     }
 }
 
@@ -147,6 +146,5 @@ int Receive_Bin_Task_Init(void)
 
 void Task_Init(void)
 {
-    // task_sample();
     Receive_Bin_Task_Init();
 }

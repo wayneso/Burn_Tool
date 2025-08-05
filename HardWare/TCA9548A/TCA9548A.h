@@ -2,7 +2,7 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-30 20:33:51
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-30 20:51:08
+ * @LastEditTime: 2025-08-05 01:57:43
  * @FilePath: \MDK-ARMc:\Users\LouiseWayne\Desktop\RTD_BURN_TOOL\HardWare\TCA9548A\tca9548a.h
  * @Description: 
  * 
@@ -11,9 +11,13 @@
 #ifndef __TCA9548A_H
 #define __TCA9548A_H
 
-#include "stm32f4xx_hal.h"
+#include "rtthread.h"
+#include "stm32f4xx_hal.h"  
+#define TCA9548A_ADDR     (0x70 << 1)  // TCA9548A 8位写地址
 
-HAL_StatusTypeDef TCA9548A_SelectChannel(uint8_t channel);
-HAL_StatusTypeDef TCA9548A_DisableAllChannels(void);
+rt_err_t TCA9548A_SelectChannel_DMA(I2C_HandleTypeDef *hi2c, uint8_t channel);
+
+// 外部标志声明
+extern volatile uint8_t tca9548a_dma_tx_done;
 
 #endif

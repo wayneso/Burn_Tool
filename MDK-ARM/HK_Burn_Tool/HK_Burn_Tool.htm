@@ -3,7 +3,7 @@
 <title>Static Call Graph - [HK_Burn_Tool\HK_Burn_Tool.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image HK_Burn_Tool\HK_Burn_Tool.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Sun Aug 03 16:04:39 2025
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Tue Aug 05 02:32:58 2025
 <BR><P>
 <H3>Maximum Stack Usage =       1248 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -539,8 +539,8 @@ Global Symbols
 <P><STRONG><a name="[75]"></a>Calculate_Flash_Bin_Checksum</STRONG> (Thumb, 92 bytes, Stack size 1056 bytes, w25q128.o(i.Calculate_Flash_Bin_Checksum))
 <BR><BR>[Stack]<UL><LI>Max Depth = 1200<LI>Call Chain = Calculate_Flash_Bin_Checksum &rArr; rt_kprintf &rArr; rt_vsnprintf &rArr; print_number
 </UL>
-<BR>[Calls]<UL><LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
-<LI><a href="#[77]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rt_kprintf
+<BR>[Calls]<UL><LI><a href="#[77]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rt_kprintf
+<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
 </UL>
 <BR>[Called By]<UL><LI><a href="#[b0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LCD_Init
 <LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Receive_Bin_Task_entry
@@ -651,8 +651,6 @@ Global Symbols
 <P><STRONG><a name="[af]"></a>HAL_GPIO_WritePin</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, stm32f4xx_hal_gpio.o(i.HAL_GPIO_WritePin))
 <BR><BR>[Called By]<UL><LI><a href="#[d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_Init
 <LI><a href="#[b0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LCD_Init
-<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
-<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_PageProgram
 <LI><a href="#[b2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LCD_Writ_Bus
 <LI><a href="#[aa]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;LCD_WR_REG
@@ -660,6 +658,8 @@ Global Symbols
 <LI><a href="#[da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_WriteEnable
 <LI><a href="#[db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_WaitBusy
 <LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadID
+<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
+<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
 </UL>
 
 <P><STRONG><a name="[7c]"></a>HAL_GetTick</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, stm32f4xx_hal.o(i.HAL_GetTick))
@@ -823,8 +823,8 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[80]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_DMA_Start_IT
 <LI><a href="#[99]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_TransmitReceive_DMA
 </UL>
-<BR>[Called By]<UL><LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
-<LI><a href="#[db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_WaitBusy
+<BR>[Called By]<UL><LI><a href="#[db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_WaitBusy
+<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
 </UL>
 
 <P><STRONG><a name="[cd]"></a>HAL_SPI_RxCpltCallback</STRONG> (Thumb, 14 bytes, Stack size 0 bytes, w25q128.o(i.HAL_SPI_RxCpltCallback))
@@ -849,11 +849,11 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[80]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_DMA_Start_IT
 </UL>
-<BR>[Called By]<UL><LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
-<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
-<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_PageProgram
+<BR>[Called By]<UL><LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_PageProgram
 <LI><a href="#[da]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_WriteEnable
 <LI><a href="#[db]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_WaitBusy
+<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
+<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
 </UL>
 
 <P><STRONG><a name="[cf]"></a>HAL_SPI_TxCpltCallback</STRONG> (Thumb, 14 bytes, Stack size 0 bytes, w25q128.o(i.HAL_SPI_TxCpltCallback))
@@ -1315,10 +1315,10 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[c6]"></a>W25Q128_Erase_From_Zero_To</STRONG> (Thumb, 54 bytes, Stack size 24 bytes, w25q128.o(i.W25Q128_Erase_From_Zero_To))
-<BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = W25Q128_Erase_From_Zero_To &rArr; W25Q128_BlockErase &rArr; W25Q128_WaitBusy &rArr; rt_thread_mdelay &rArr; rt_thread_sleep &rArr; rt_timer_start &rArr; rt_thread_resume &rArr; rt_timer_stop
+<BR><BR>[Stack]<UL><LI>Max Depth = 168<LI>Call Chain = W25Q128_Erase_From_Zero_To &rArr; rt_kprintf &rArr; rt_vsnprintf &rArr; print_number
 </UL>
-<BR>[Calls]<UL><LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
-<LI><a href="#[77]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rt_kprintf
+<BR>[Calls]<UL><LI><a href="#[77]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rt_kprintf
+<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
 </UL>
 <BR>[Called By]<UL><LI><a href="#[4e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Receive_Bin_Task_entry
 </UL>
@@ -1373,8 +1373,8 @@ Global Symbols
 <LI><a href="#[9a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_Transmit_DMA
 <LI><a href="#[98]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_Receive_DMA
 </UL>
-<BR>[Called By]<UL><LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
-<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_PageProgram
+<BR>[Called By]<UL><LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_PageProgram
+<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
 </UL>
 
 <P><STRONG><a name="[da]"></a>W25Q128_WriteEnable</STRONG> (Thumb, 56 bytes, Stack size 24 bytes, w25q128.o(i.W25Q128_WriteEnable))
@@ -1384,8 +1384,8 @@ Global Symbols
 <LI><a href="#[9a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_Transmit_DMA
 </UL>
 <BR>[Called By]<UL><LI><a href="#[d6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_Init
-<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_PageProgram
+<LI><a href="#[d9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_BlockErase
 </UL>
 
 <P><STRONG><a name="[128]"></a>__rt_ffs</STRONG> (Thumb, 64 bytes, Stack size 0 bytes, kservice.o(i.__rt_ffs))
@@ -2527,8 +2527,8 @@ Local Symbols
 <P><STRONG><a name="[7a]"></a>is_ff_block</STRONG> (Thumb, 86 bytes, Stack size 288 bytes, w25q128.o(i.is_ff_block))
 <BR><BR>[Stack]<UL><LI>Max Depth = 432<LI>Call Chain = is_ff_block &rArr; rt_kprintf &rArr; rt_vsnprintf &rArr; print_number
 </UL>
-<BR>[Calls]<UL><LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
-<LI><a href="#[77]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rt_kprintf
+<BR>[Calls]<UL><LI><a href="#[77]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;rt_kprintf
+<LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;W25Q128_ReadData
 </UL>
 <BR>[Called By]<UL><LI><a href="#[79]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Detect_Flash_Bin_Length
 </UL>

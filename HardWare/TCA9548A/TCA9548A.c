@@ -2,37 +2,37 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-30 20:34:01
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-07-30 21:14:32
+ * @LastEditTime: 2025-08-05 01:39:15
  * @FilePath: \MDK-ARMc:\Users\LouiseWayne\Desktop\RTD_BURN_TOOL\HardWare\TCA9548A\TCA9548A.c
- * @Description: 
- * 
- * Copyright (c) ${2025} by ${WSY}, All Rights Reserved. 
+ * @Description:
+ *
+ * Copyright (c) ${2025} by ${WSY}, All Rights Reserved.
  */
 #include "tca9548a.h"
-#include "stm32f4xx_hal.h"
-extern I2C_HandleTypeDef hi2c1;
 
-// TCA9548A 默认地址（取决于 A0~A2）
-#define TCA9548A_ADDR 0x70 << 1  // 注意左移1位为 HAL 库要求
+#include "rtthread.h"
+#include "stm32f4xx_hal.h"  
+extern volatile uint8_t i2c_dma_tx_done;  
 
-/**
- * @brief 选择 TCA9548A 通道（0~7）
- * @param channel 通道号，0~7
- * @retval HAL status
- */
-HAL_StatusTypeDef TCA9548A_SelectChannel(uint8_t channel)
+rt_err_t TCA9548A_SelectChannel_DMA(I2C_HandleTypeDef *hi2c, uint8_t channel)
 {
-    if (channel > 7) return HAL_ERROR;
+    if (channel > 7)
+    {
+        return RT_ERROR;  
+    }
 
-    uint8_t control_byte = 1 << channel;
-    return HAL_I2C_Master_Transmit(&hi2c1, TCA9548A_ADDR, &control_byte, 1, HAL_MAX_DELAY);
-}
+    uint8_t data = 1 << channel;  
+    i2c_dma_tx_done = 0;  
 
-/**
- * @brief 关闭所有通道
- */
-HAL_StatusTypeDef TCA9548A_DisableAllChannels(void)
-{
-    uint8_t control_byte = 0x00;
-    return HAL_I2C_Master_Transmit(&hi2c1, TCA9548A_ADDR, &control_byte, 1, HAL_MAX_DELAY);
+    HAL_StatusTypeDef status = HAL_I2C_Master_Transmit_DMA(hi2c, TCA9548A_ADDR, &data, 1);
+    if (status != HAL_OK)
+    {
+        return RT_ERROR;  
+    }
+
+    while (!i2c_dma_tx_done)
+    {
+    }
+
+    return RT_EOK;  
 }

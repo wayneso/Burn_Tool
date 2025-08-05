@@ -11,6 +11,7 @@
 "hk_burn_tool\usart.o"
 "hk_burn_tool\stm32f4xx_it.o"
 "hk_burn_tool\stm32f4xx_hal_msp.o"
+"hk_burn_tool\realtek.o"
 "hk_burn_tool\stm32f4xx_hal_i2c.o"
 "hk_burn_tool\stm32f4xx_hal_i2c_ex.o"
 "hk_burn_tool\stm32f4xx_hal_rcc.o"

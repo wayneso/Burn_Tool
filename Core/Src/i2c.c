@@ -236,5 +236,22 @@ void HAL_I2C_MspDeInit(I2C_HandleTypeDef* i2cHandle)
 }
 
 /* USER CODE BEGIN 1 */
+volatile uint8_t i2c_dma_tx_done = 0;
+volatile uint8_t i2c_dma_rx_done = 0;
+void HAL_I2C_MasterTxCpltCallback(I2C_HandleTypeDef *hi2c)
+{
+    if (hi2c->Instance == I2C1) // 根据你实际使用的I2C修改
+    {
+        i2c_dma_tx_done = 1;
+    }
+}
+
+void HAL_I2C_MasterRxCpltCallback(I2C_HandleTypeDef *hi2c)
+{
+    if (hi2c == &hi2c1)
+    {
+        i2c_dma_rx_done = 1;  // 设置标志表示 DMA 接收完成
+    }
+}
 
 /* USER CODE END 1 */
