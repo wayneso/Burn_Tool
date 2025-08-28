@@ -2,8 +2,8 @@
  * @Author: WayneLouise 2546850503@qq.com
  * @Date: 2025-07-30 20:33:51
  * @LastEditors: WayneLouise 2546850503@qq.com
- * @LastEditTime: 2025-08-05 01:57:43
- * @FilePath: \MDK-ARMc:\Users\LouiseWayne\Desktop\RTD_BURN_TOOL\HardWare\TCA9548A\tca9548a.h
+ * @LastEditTime: 2025-08-05 19:48:19
+ * @FilePath: \RTD_BURN_TOOL\HardWare\TCA9548A\TCA9548A.h
  * @Description: 
  * 
  * Copyright (c) ${2025} by ${WSY}, All Rights Reserved. 
@@ -13,7 +13,8 @@
 
 #include "rtthread.h"
 #include "stm32f4xx_hal.h"  
-#define TCA9548A_ADDR     (0x70 << 1)  // TCA9548A 8位写地址
+#define TCA9548A_ADDR     0x70 
+rt_err_t TCA9548A_SelectChannel(I2C_HandleTypeDef *hi2c, uint8_t channel);
 
 rt_err_t TCA9548A_SelectChannel_DMA(I2C_HandleTypeDef *hi2c, uint8_t channel);
 

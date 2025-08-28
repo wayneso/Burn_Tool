@@ -240,8 +240,8 @@ void LCD_Init(void)
     LCD_ShowPicture(0, 0, 160, 128, gImage_HINEEN);
     rt_thread_mdelay(1000);
     LCD_Fill(0, 0, LCD_W, LCD_H, WHITE);
-    LCD_ShowString(35, 1, "RTD", BLACK, WHITE, 16, 0);
-    LCD_ShowChinese(60, 1, "烧录工具", BLACK, WHITE, 16, 0);
+    LCD_ShowString(10, 1, "HIKEEN.RTD", BLACK, WHITE, 16, 0);
+    LCD_ShowChinese(90, 1, "烧录工具", BLACK, WHITE, 16, 0);
     uint32_t real_data_len = Detect_Flash_Bin_Length();
     uint32_t checksum = Calculate_Flash_Bin_Checksum(real_data_len);
     LCD_ShowString(10, 20, "Flash Bin Checksum", BLACK, WHITE, 16, 0);
